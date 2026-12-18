@@ -51,6 +51,14 @@ python scripts/extract_wayfast_cache.py --config configs/wayfast_ablation.yaml -
 
 # 3. Single-command reproduction & ablation suite (Proposal Sec. 9)
 python run_reproduction.py --config configs/wayfast_ablation.yaml --seeds 5 --device cuda
+
+# 4. Worked Example: Dense traversability maps on your own photos across both conditions
+python scripts/evaluate_worked_examples.py \
+    --checkpoints-dir outputs/wayfast_ablation/checkpoints \
+    --images-dir data/example_photos \
+    --output-dir outputs/wayfast_ablation/worked_examples \
+    --budget 32 \
+    --device cuda
 ```
 
 ### Running Unit Tests
@@ -65,23 +73,26 @@ pytest -q
 
 ```text
 ├── configs/
-│   ├── language_prior.yaml         # Stage 1 hyperparameters & vocabulary paths
-│   └── wayfast_ablation.yaml       # Stage 2 budgets, seeds, and ablation settings
+│   ├── language_prior.yaml             # Stage 1 hyperparameters & vocabulary paths
+│   └── wayfast_ablation.yaml           # Stage 2 budgets, seeds, and ablation settings
 ├── data/language_prior/
-│   ├── concepts_73.json            # 73 tiered outdoor terrain/obstacle descriptions
-│   └── comparisons_307.csv         # 300 inequality + 7 equality pairwise rules
+│   ├── concepts_73.json                # 73 tiered outdoor terrain/obstacle descriptions
+│   └── comparisons_307.csv             # 300 inequality + 7 equality pairwise rules
+├── docs/
+│   └── related_work_notes.md           # Report discussion & BibTeX (TravSUITE, TerraFormer)
 ├── notebooks/
-│   └── colab_pipeline.ipynb        # Turnkey Colab T4 extraction + experiment notebook
+│   └── colab_pipeline.ipynb            # Turnkey Colab T4 extraction + suite + custom photo demo
 ├── scripts/
-│   ├── build_language_prior.py     # Deterministic builder & DAG cycle verifier for prior
-│   ├── download_wayfast.py         # Automated UIUC Box downloader for WayFAST + W-RIZZ CSVs
-│   └── extract_wayfast_cache.py    # Standalone ReSiReg Mini feature caching CLI
+│   ├── build_language_prior.py         # Deterministic builder & DAG cycle verifier for prior
+│   ├── download_wayfast.py             # Automated UIUC Box downloader for WayFAST + W-RIZZ CSVs
+│   ├── extract_wayfast_cache.py        # Standalone ReSiReg Mini feature caching CLI
+│   └── evaluate_worked_examples.py     # Dense traversability maps on custom photos (both conditions)
 ├── src/
-│   ├── data/                       # W-RIZZ CSV parser & nested disjoint subset sampler
-│   ├── vlm/                        # Frozen ReSiReg Mini inference & pixel-coordinate sampler
-│   ├── models/                     # Spherical k-means, vMF prototype head + EMA, entropy bisection
-│   ├── training/                   # L_RIZZ loss & Stage 1 / Stage 2 training loops
-│   └── evaluation/                 # Exact W-RIZZ HDR_tau, paired t-tests/CIs, 5-class failure taxonomy, plots
-├── tests/                          # Unit & end-to-end pipeline verification tests
-└── run_reproduction.py             # Main single-command reproduction CLI
+│   ├── data/                           # W-RIZZ CSV parser & nested disjoint subset sampler
+│   ├── vlm/                            # Frozen ReSiReg Mini inference & pixel-coordinate sampler
+│   ├── models/                         # Spherical k-means, vMF prototype head + EMA, entropy bisection
+│   ├── training/                       # L_RIZZ loss & Stage 1 / Stage 2 training loops
+│   └── evaluation/                     # HDR_tau, paired stats, failure taxonomy, plots, worked examples
+├── tests/                              # Unit & end-to-end pipeline verification tests
+└── run_reproduction.py                 # Main single-command reproduction CLI
 ```

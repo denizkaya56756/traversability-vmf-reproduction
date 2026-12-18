@@ -1,0 +1,29 @@
+# Stage 1: Language-Prior Pretraining Configuration
+# Reference: Schwaiger et al. (2026), arXiv:2610.02974, Sec. III-B, IV, and Table III ("tiny" prior)
+
+vlm:
+  model_id: "SimonSchwaiger/resireg_mini"
+  apply_resireg_lite: false   # Disabled per paper Sec. IV Implementation Detail to prevent oversmoothing
+  embed_dim: 512
+  dtype: "float32"
+
+vocabulary:
+  concepts_path: "data/language_prior/concepts_73.json"
+  comparisons_path: "data/language_prior/comparisons_307.csv"
+  static_baseline_prompt: "tarmac"   # Table I(a) best single-prompt zero-shot baseline
+
+stage1_training:
+  num_prototypes: 16
+  spherical_kmeans_restarts: 32
+  spherical_kmeans_max_iter: 150
+  spherical_kmeans_seed: 42
+  freeze_prototypes: true            # Directions mu_k fixed to spherical k-means centroids during Stage 1
+  optimizer: "adam"
+  lr: 0.01
+  batch_size: 64
+  epochs: 30
+  iterations_per_epoch: 2000
+  loss_margin: 0.5
+  init_kappa: 10.0
+  eps: 1.0e-6
+  seed: 42

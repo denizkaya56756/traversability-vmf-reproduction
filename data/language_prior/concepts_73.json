@@ -1,0 +1,450 @@
+{
+  "metadata": {
+    "num_concepts": 73,
+    "num_comparisons": 307,
+    "num_inequalities": 300,
+    "num_equalities": 7,
+    "seed": 42,
+    "relation_convention": "r=+1 means concept_b > concept_a; r=-1 means concept_a > concept_b; r=0 means tie"
+  },
+  "concepts": [
+    {
+      "id": 0,
+      "concept": "asphalt",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 1,
+      "concept": "tarmac",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 2,
+      "concept": "concrete",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 3,
+      "concept": "road",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 4,
+      "concept": "paved road",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 5,
+      "concept": "paved path",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 6,
+      "concept": "sidewalk",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 7,
+      "concept": "concrete slab",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 8,
+      "concept": "paved driveway",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 9,
+      "concept": "bike lane",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 10,
+      "concept": "brick walkway",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 11,
+      "concept": "cobblestone path",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 12,
+      "concept": "wooden boardwalk",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 13,
+      "concept": "flat metal plate",
+      "tier": 4,
+      "tier_name": "smooth_paved"
+    },
+    {
+      "id": 14,
+      "concept": "gravel",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 15,
+      "concept": "packed gravel",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 16,
+      "concept": "compacted dirt",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 17,
+      "concept": "dirt",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 18,
+      "concept": "dirt road",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 19,
+      "concept": "dry ground",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 20,
+      "concept": "bare ground",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 21,
+      "concept": "hard soil",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 22,
+      "concept": "forest trail",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 23,
+      "concept": "crushed stone",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 24,
+      "concept": "clay path",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 25,
+      "concept": "pebbles",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 26,
+      "concept": "metal surface",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 27,
+      "concept": "short grass",
+      "tier": 3,
+      "tier_name": "firm_unpaved"
+    },
+    {
+      "id": 28,
+      "concept": "fallen leaves",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 29,
+      "concept": "lawn grass",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 30,
+      "concept": "patchy grass",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 31,
+      "concept": "pine needles",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 32,
+      "concept": "loose gravel",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 33,
+      "concept": "sand",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 34,
+      "concept": "damp soil",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 35,
+      "concept": "wheel ruts",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 36,
+      "concept": "shallow puddle",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 37,
+      "concept": "light snow",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 38,
+      "concept": "mossy ground",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 39,
+      "concept": "wood chips",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 40,
+      "concept": "mulch",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 41,
+      "concept": "uneven turf",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 42,
+      "concept": "gentle slope",
+      "tier": 2,
+      "tier_name": "moderate_surface"
+    },
+    {
+      "id": 43,
+      "concept": "tall grass",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 44,
+      "concept": "mud",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 45,
+      "concept": "deep mud",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 46,
+      "concept": "soft sand",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 47,
+      "concept": "snow",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 48,
+      "concept": "deep snow",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 49,
+      "concept": "ice",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 50,
+      "concept": "standing water",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 51,
+      "concept": "crops",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 52,
+      "concept": "ferns",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 53,
+      "concept": "underbrush",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 54,
+      "concept": "fallen branches",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 55,
+      "concept": "ditch",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 56,
+      "concept": "steep embankment",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 57,
+      "concept": "steps",
+      "tier": 1,
+      "tier_name": "high_resistance_hazard"
+    },
+    {
+      "id": 58,
+      "concept": "rocks",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 59,
+      "concept": "boulder",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 60,
+      "concept": "stone wall",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 61,
+      "concept": "retaining wall",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 62,
+      "concept": "building",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 63,
+      "concept": "brick wall",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 64,
+      "concept": "wooden fence",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 65,
+      "concept": "gate",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 66,
+      "concept": "tree trunk",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 67,
+      "concept": "tree canopy",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 68,
+      "concept": "dense bushes",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 69,
+      "concept": "person",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 70,
+      "concept": "parked car",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 71,
+      "concept": "utility pole",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    },
+    {
+      "id": 72,
+      "concept": "sky",
+      "tier": 0,
+      "tier_name": "untraversable_obstacle"
+    }
+  ]
+}

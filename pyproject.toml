@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "traversability-vmf-reproduction"
+version = "0.1.0"
+description = "CMP 728 Few-Shot Language-Prior Adaptation for Visual Traversability Reproduction & Ablation"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

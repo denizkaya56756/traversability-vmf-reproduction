@@ -286,6 +286,10 @@ def run_pipeline(
     per_run_taxonomies: list[dict[str, Any]] = []
     exemplar_finetuned_model = None
 
+    ckpt_dir = output_dir / "checkpoints"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    saved_stage2_ckpts: dict[str, dict[int, str]] = {}
+
     for budget in all_budgets:
         for seed in seeds:
             subset = build_nested_subset(row_to_comp, image_budget=budget, seed=seed)
@@ -351,6 +355,11 @@ def run_pipeline(
                     valid_cache["relation"],
                     threshold=primary_tau,
                 )
+
+                if seed == seeds[0]:
+                    ckpt_name = f"{cond}_budget_{budget}_seed_{seed}.pt"
+                    torch.save(copy.deepcopy(s2_res.eval_model).cpu().state_dict(), ckpt_dir / ckpt_name)
+                    saved_stage2_ckpts.setdefault(cond, {})[int(budget)] = ckpt_name
 
                 if cond == "lang_prior_transfer_on" and budget == max(all_budgets) and seed == seeds[0]:
                     exemplar_finetuned_model = copy.deepcopy(s2_res.eval_model).cpu()
@@ -441,6 +450,10 @@ def run_pipeline(
                             "metrics": metrics,
                         }
                     )
+                    if seed == seeds[0]:
+                        fk_name = f"frozen_kappa_{cond}_budget_{budget}_seed_{seed}.pt"
+                        torch.save(copy.deepcopy(s2_res.eval_model).cpu().state_dict(), ckpt_dir / fk_name)
+                        saved_stage2_ckpts.setdefault(f"frozen_kappa_{cond}", {})[int(budget)] = fk_name
 
     # 6. Statistical Aggregation, Failure Taxonomy, Plots & Reproducibility Artifacts
     print("[6/6] Computing paired statistics, failure taxonomy, tables, and plots ...")
@@ -491,12 +504,41 @@ def run_pipeline(
         output_dir=output_dir,
     )
 
-    # Save checkpoints and complete JSON tracking artifacts (Proposal Sec. 9)
-    ckpt_dir = output_dir / "checkpoints"
-    ckpt_dir.mkdir(parents=True, exist_ok=True)
-    torch.save(stage1_res.model.cpu().state_dict(), ckpt_dir / "stage1_language_prior.pt")
+    # Save checkpoints and manifest for worked-example dense image inference (Proposal Sec. 9)
+    torch.save(copy.deepcopy(stage1_res.model).cpu().state_dict(), ckpt_dir / "stage1_language_prior.pt")
+    torch.save(copy.deepcopy(zs_unadjusted_model).cpu().state_dict(), ckpt_dir / "zero_shot_transfer_off.pt")
+    torch.save(copy.deepcopy(zs_transferred_model).cpu().state_dict(), ckpt_dir / "zero_shot_transfer_on.pt")
+    torch.save(
+        {
+            "concepts": concepts_list,
+            "concept_embeds": lang_cache["concept_embeds"].cpu(),
+        },
+        ckpt_dir / "concept_bank.pt",
+    )
     if exemplar_finetuned_model is not None:
         torch.save(exemplar_finetuned_model.state_dict(), ckpt_dir / "stage2_exemplar_finetuned.pt")
+
+    ckpt_manifest = {
+        "model_id": str(cfg["vlm"]["model_id"]),
+        "apply_resireg_lite": bool(cfg["vlm"].get("apply_resireg_lite", False)),
+        "num_prototypes": int(s2_cfg["num_prototypes"]),
+        "embed_dim": embed_dim,
+        "eps": float(s2_cfg.get("eps", 1e-6)),
+        "exemplar_seed": int(seeds[0]),
+        "kappa_text": kappa_text,
+        "kappa_img": transfer_res.kappa_img,
+        "hypothesis_image_budgets": hyp_budgets,
+        "all_image_budgets": all_budgets,
+        "zero_shot_checkpoints": {
+            "transfer_off": "zero_shot_transfer_off.pt",
+            "transfer_on": "zero_shot_transfer_on.pt",
+        },
+        "stage2_checkpoints": {
+            cond_k: {str(b_k): fname for b_k, fname in sorted(b_map.items())}
+            for cond_k, b_map in saved_stage2_ckpts.items()
+        },
+    }
+    (ckpt_dir / "checkpoint_manifest.json").write_text(json.dumps(ckpt_manifest, indent=2) + "\n", encoding="utf-8")
 
     full_results = {
         "environment": _collect_environment_metadata(device),

@@ -1,0 +1,308 @@
+pair_id,concept_a_id,concept_a,concept_b_id,concept_b,relation
+0,4,paved road,44,mud,-1
+1,67,tree canopy,56,steep embankment,1
+2,44,mud,61,retaining wall,-1
+3,70,parked car,23,crushed stone,1
+4,7,concrete slab,59,boulder,-1
+5,18,dirt road,56,steep embankment,-1
+6,42,gentle slope,62,building,-1
+7,10,brick walkway,36,shallow puddle,-1
+8,59,boulder,55,ditch,1
+9,25,pebbles,33,sand,-1
+10,53,underbrush,12,wooden boardwalk,1
+11,19,dry ground,71,utility pole,-1
+12,49,ice,35,wheel ruts,1
+13,18,dirt road,67,tree canopy,-1
+14,14,gravel,71,utility pole,-1
+15,35,wheel ruts,18,dirt road,1
+16,24,clay path,58,rocks,-1
+17,68,dense bushes,21,hard soil,1
+18,6,sidewalk,21,hard soil,-1
+19,65,gate,42,gentle slope,1
+20,57,steps,68,dense bushes,-1
+21,2,concrete,32,loose gravel,-1
+22,57,steps,35,wheel ruts,1
+23,23,crushed stone,7,concrete slab,1
+24,64,wooden fence,3,road,1
+25,48,deep snow,3,road,1
+26,40,mulch,13,flat metal plate,1
+27,7,concrete slab,15,packed gravel,-1
+28,40,mulch,61,retaining wall,-1
+29,11,cobblestone path,36,shallow puddle,-1
+30,21,hard soil,37,light snow,-1
+31,41,uneven turf,20,bare ground,1
+32,64,wooden fence,31,pine needles,1
+33,28,fallen leaves,8,paved driveway,1
+34,23,crushed stone,62,building,-1
+35,46,soft sand,31,pine needles,1
+36,28,fallen leaves,50,standing water,-1
+37,25,pebbles,69,person,-1
+38,21,hard soil,38,mossy ground,-1
+39,60,stone wall,21,hard soil,1
+40,14,gravel,12,wooden boardwalk,1
+41,4,paved road,56,steep embankment,-1
+42,22,forest trail,58,rocks,-1
+43,0,asphalt,27,short grass,-1
+44,32,loose gravel,58,rocks,-1
+45,68,dense bushes,8,paved driveway,1
+46,14,gravel,5,paved path,1
+47,14,gravel,23,crushed stone,0
+48,35,wheel ruts,56,steep embankment,-1
+49,29,lawn grass,3,road,1
+50,19,dry ground,3,road,1
+51,34,damp soil,12,wooden boardwalk,1
+52,67,tree canopy,15,packed gravel,1
+53,45,deep mud,35,wheel ruts,1
+54,60,stone wall,27,short grass,1
+55,62,building,52,ferns,1
+56,55,ditch,15,packed gravel,1
+57,45,deep mud,20,bare ground,1
+58,55,ditch,32,loose gravel,1
+59,65,gate,30,patchy grass,1
+60,12,wooden boardwalk,56,steep embankment,-1
+61,22,forest trail,65,gate,-1
+62,60,stone wall,51,crops,1
+63,32,loose gravel,3,road,1
+64,17,dirt,2,concrete,1
+65,4,paved road,42,gentle slope,-1
+66,71,utility pole,34,damp soil,1
+67,37,light snow,43,tall grass,-1
+68,23,crushed stone,72,sky,-1
+69,50,standing water,23,crushed stone,1
+70,52,ferns,13,flat metal plate,1
+71,45,deep mud,8,paved driveway,1
+72,8,paved driveway,25,pebbles,-1
+73,18,dirt road,10,brick walkway,1
+74,41,uneven turf,46,soft sand,-1
+75,25,pebbles,40,mulch,-1
+76,60,stone wall,61,retaining wall,0
+77,30,patchy grass,63,brick wall,-1
+78,64,wooden fence,47,snow,1
+79,46,soft sand,9,bike lane,1
+80,15,packed gravel,51,crops,-1
+81,40,mulch,20,bare ground,1
+82,27,short grass,38,mossy ground,-1
+83,5,paved path,71,utility pole,-1
+84,58,rocks,40,mulch,1
+85,68,dense bushes,4,paved road,1
+86,28,fallen leaves,26,metal surface,1
+87,68,dense bushes,43,tall grass,1
+88,29,lawn grass,71,utility pole,-1
+89,17,dirt,46,soft sand,-1
+90,42,gentle slope,10,brick walkway,1
+91,54,fallen branches,67,tree canopy,-1
+92,50,standing water,31,pine needles,1
+93,64,wooden fence,22,forest trail,1
+94,1,tarmac,15,packed gravel,-1
+95,0,asphalt,32,loose gravel,-1
+96,8,paved driveway,65,gate,-1
+97,72,sky,15,packed gravel,1
+98,45,deep mud,24,clay path,1
+99,20,bare ground,3,road,1
+100,11,cobblestone path,66,tree trunk,-1
+101,10,brick walkway,52,ferns,-1
+102,68,dense bushes,34,damp soil,1
+103,45,deep mud,41,uneven turf,1
+104,28,fallen leaves,67,tree canopy,-1
+105,36,shallow puddle,46,soft sand,-1
+106,13,flat metal plate,37,light snow,-1
+107,60,stone wall,20,bare ground,1
+108,33,sand,10,brick walkway,1
+109,22,forest trail,69,person,-1
+110,57,steps,70,parked car,-1
+111,66,tree trunk,47,snow,1
+112,45,deep mud,32,loose gravel,1
+113,51,crops,28,fallen leaves,1
+114,48,deep snow,72,sky,-1
+115,51,crops,26,metal surface,1
+116,34,damp soil,53,underbrush,-1
+117,44,mud,17,dirt,1
+118,58,rocks,19,dry ground,1
+119,10,brick walkway,63,brick wall,-1
+120,16,compacted dirt,38,mossy ground,-1
+121,0,asphalt,31,pine needles,-1
+122,30,patchy grass,18,dirt road,1
+123,18,dirt road,5,paved path,1
+124,49,ice,30,patchy grass,1
+125,26,metal surface,57,steps,-1
+126,72,sky,24,clay path,1
+127,36,shallow puddle,3,road,1
+128,38,mossy ground,18,dirt road,1
+129,43,tall grass,9,bike lane,1
+130,51,crops,9,bike lane,1
+131,42,gentle slope,53,underbrush,-1
+132,44,mud,34,damp soil,1
+133,48,deep snow,40,mulch,1
+134,49,ice,40,mulch,1
+135,46,soft sand,11,cobblestone path,1
+136,2,concrete,58,rocks,-1
+137,46,soft sand,27,short grass,1
+138,43,tall grass,4,paved road,1
+139,63,brick wall,9,bike lane,1
+140,22,forest trail,48,deep snow,-1
+141,33,sand,2,concrete,1
+142,12,wooden boardwalk,54,fallen branches,-1
+143,15,packed gravel,69,person,-1
+144,39,wood chips,63,brick wall,-1
+145,48,deep snow,27,short grass,1
+146,59,boulder,19,dry ground,1
+147,19,dry ground,33,sand,-1
+148,12,wooden boardwalk,48,deep snow,-1
+149,26,metal surface,50,standing water,-1
+150,0,asphalt,1,tarmac,0
+151,1,tarmac,46,soft sand,-1
+152,71,utility pole,48,deep snow,1
+153,44,mud,46,soft sand,0
+154,2,concrete,28,fallen leaves,-1
+155,67,tree canopy,12,wooden boardwalk,1
+156,67,tree canopy,30,patchy grass,1
+157,14,gravel,6,sidewalk,1
+158,59,boulder,39,wood chips,1
+159,69,person,44,mud,1
+160,69,person,1,tarmac,1
+161,70,parked car,1,tarmac,1
+162,45,deep mud,66,tree trunk,-1
+163,59,boulder,47,snow,1
+164,12,wooden boardwalk,24,clay path,-1
+165,64,wooden fence,7,concrete slab,1
+166,56,steep embankment,34,damp soil,1
+167,34,damp soil,65,gate,-1
+168,23,crushed stone,11,cobblestone path,1
+169,29,lawn grass,67,tree canopy,-1
+170,28,fallen leaves,62,building,-1
+171,23,crushed stone,29,lawn grass,-1
+172,61,retaining wall,36,shallow puddle,1
+173,72,sky,39,wood chips,1
+174,27,short grass,45,deep mud,-1
+175,69,person,9,bike lane,1
+176,31,pine needles,63,brick wall,-1
+177,61,retaining wall,54,fallen branches,1
+178,40,mulch,47,snow,-1
+179,54,fallen branches,26,metal surface,1
+180,47,snow,5,paved path,1
+181,37,light snow,50,standing water,-1
+182,16,compacted dirt,60,stone wall,-1
+183,17,dirt,33,sand,-1
+184,5,paved path,70,parked car,-1
+185,24,clay path,54,fallen branches,-1
+186,25,pebbles,71,utility pole,-1
+187,71,utility pole,35,wheel ruts,1
+188,52,ferns,60,stone wall,-1
+189,18,dirt road,43,tall grass,-1
+190,1,tarmac,24,clay path,-1
+191,32,loose gravel,60,stone wall,-1
+192,17,dirt,60,stone wall,-1
+193,66,tree trunk,42,gentle slope,1
+194,48,deep snow,34,damp soil,1
+195,60,stone wall,6,sidewalk,1
+196,70,parked car,28,fallen leaves,1
+197,42,gentle slope,63,brick wall,-1
+198,22,forest trail,66,tree trunk,-1
+199,8,paved driveway,19,dry ground,-1
+200,46,soft sand,67,tree canopy,-1
+201,46,soft sand,0,asphalt,1
+202,44,mud,38,mossy ground,1
+203,41,uneven turf,64,wooden fence,-1
+204,29,lawn grass,7,concrete slab,1
+205,12,wooden boardwalk,29,lawn grass,-1
+206,13,flat metal plate,60,stone wall,-1
+207,34,damp soil,57,steps,-1
+208,66,tree trunk,46,soft sand,1
+209,33,sand,55,ditch,-1
+210,72,sky,53,underbrush,1
+211,64,wooden fence,28,fallen leaves,1
+212,34,damp soil,49,ice,-1
+213,50,standing water,12,wooden boardwalk,1
+214,65,gate,38,mossy ground,1
+215,37,light snow,64,wooden fence,-1
+216,56,steep embankment,9,bike lane,1
+217,43,tall grass,12,wooden boardwalk,1
+218,8,paved driveway,64,wooden fence,-1
+219,21,hard soil,13,flat metal plate,1
+220,61,retaining wall,6,sidewalk,1
+221,62,building,43,tall grass,1
+222,23,crushed stone,36,shallow puddle,-1
+223,57,steps,32,loose gravel,1
+224,41,uneven turf,0,asphalt,1
+225,4,paved road,52,ferns,-1
+226,38,mossy ground,59,boulder,-1
+227,69,person,5,paved path,1
+228,19,dry ground,72,sky,-1
+229,49,ice,37,light snow,1
+230,36,shallow puddle,12,wooden boardwalk,1
+231,65,gate,35,wheel ruts,1
+232,7,concrete slab,62,building,-1
+233,12,wooden boardwalk,39,wood chips,-1
+234,53,underbrush,70,parked car,-1
+235,16,compacted dirt,19,dry ground,0
+236,0,asphalt,63,brick wall,-1
+237,3,road,43,tall grass,-1
+238,54,fallen branches,68,dense bushes,-1
+239,66,tree trunk,23,crushed stone,1
+240,6,sidewalk,59,boulder,-1
+241,51,crops,37,light snow,1
+242,5,paved path,26,metal surface,-1
+243,24,clay path,70,parked car,-1
+244,24,clay path,6,sidewalk,1
+245,6,sidewalk,62,building,-1
+246,61,retaining wall,14,gravel,1
+247,5,paved path,6,sidewalk,0
+248,64,wooden fence,10,brick walkway,1
+249,52,ferns,5,paved path,1
+250,16,compacted dirt,51,crops,-1
+251,14,gravel,39,wood chips,-1
+252,65,gate,2,concrete,1
+253,63,brick wall,44,mud,1
+254,38,mossy ground,0,asphalt,1
+255,33,sand,47,snow,-1
+256,60,stone wall,30,patchy grass,1
+257,44,mud,39,wood chips,1
+258,55,ditch,41,uneven turf,1
+259,19,dry ground,34,damp soil,-1
+260,60,stone wall,11,cobblestone path,1
+261,6,sidewalk,28,fallen leaves,-1
+262,36,shallow puddle,49,ice,-1
+263,16,compacted dirt,32,loose gravel,-1
+264,47,snow,6,sidewalk,1
+265,58,rocks,14,gravel,1
+266,40,mulch,12,wooden boardwalk,1
+267,9,bike lane,20,bare ground,-1
+268,30,patchy grass,57,steps,-1
+269,70,parked car,41,uneven turf,1
+270,62,building,1,tarmac,1
+271,53,underbrush,20,bare ground,1
+272,54,fallen branches,17,dirt,1
+273,35,wheel ruts,43,tall grass,-1
+274,39,wood chips,24,clay path,1
+275,58,rocks,55,ditch,1
+276,24,clay path,55,ditch,-1
+277,19,dry ground,54,fallen branches,-1
+278,16,compacted dirt,31,pine needles,-1
+279,41,uneven turf,22,forest trail,1
+280,31,pine needles,27,short grass,1
+281,4,paved road,31,pine needles,-1
+282,11,cobblestone path,21,hard soil,-1
+283,36,shallow puddle,69,person,-1
+284,2,concrete,59,boulder,-1
+285,28,fallen leaves,31,pine needles,0
+286,60,stone wall,40,mulch,1
+287,61,retaining wall,24,clay path,1
+288,4,paved road,29,lawn grass,-1
+289,33,sand,66,tree trunk,-1
+290,40,mulch,72,sky,-1
+291,14,gravel,13,flat metal plate,1
+292,66,tree trunk,26,metal surface,1
+293,71,utility pole,54,fallen branches,1
+294,16,compacted dirt,7,concrete slab,1
+295,5,paved path,17,dirt,-1
+296,51,crops,59,boulder,-1
+297,49,ice,32,loose gravel,1
+298,17,dirt,6,sidewalk,1
+299,52,ferns,3,road,1
+300,43,tall grass,25,pebbles,1
+301,44,mud,40,mulch,1
+302,50,standing water,17,dirt,1
+303,13,flat metal plate,66,tree trunk,-1
+304,58,rocks,53,underbrush,1
+305,3,road,25,pebbles,-1
+306,11,cobblestone path,17,dirt,-1

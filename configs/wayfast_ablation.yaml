@@ -1,0 +1,62 @@
+# Stage 2: WayFAST Sample-Efficiency Reproduction (Exp A) & Concentration-Transfer Ablation (Exp B)
+# Reference: CMP 728 Proposal (Deniz Kaya) & Schwaiger et al. (2026), arXiv:2610.02974
+
+experiment_name: "wayfast_vmf_reproduction_and_ablation"
+
+paths:
+  language_prior_config: "configs/language_prior.yaml"
+  wayfast_rgb_dir: "data/wayfast/rgb"
+  train_csv: "data/wayfast/train_labels.csv"
+  valid_csv: "data/wayfast/valid_labels.csv"
+  cache_dir: "data/cache"
+  output_dir: "outputs/wayfast_ablation"
+
+vlm:
+  model_id: "SimonSchwaiger/resireg_mini"
+  apply_resireg_lite: false
+  embed_dim: 512
+  image_batch_size: 32
+  unlabeled_patch_sample_per_image: 8   # Sampled strictly from train split images for entropy bisection
+  max_unlabeled_patches: 65536
+
+concentration_transfer:
+  min_kappa: 1.0e-4
+  max_kappa: 1.0e+4
+  tol: 1.0e-7
+  max_iter: 120
+
+# Option 2B:
+# - Full 7-budget curve for Fig. 3 reproduction + Table I(c) full-split check (13,248 images = 6,624 CSV pairs = 19,872 comparisons)
+# - Pre-registered 3-budget hypothesis test isolated at [16, 32, 64] images = [24, 48, 96] pairwise comparisons
+budgets:
+  all_image_budgets: [4, 8, 16, 32, 64, 128, 13248]
+  hypothesis_image_budgets: [16, 32, 64]   # Corresponds to [24, 48, 96] human preference comparisons (3N/2)
+
+seeds: [0, 1, 2, 3, 4]
+
+stage2_training:
+  num_prototypes: 16
+  optimizer: "adam"
+  lr: 0.01
+  batch_size: 64
+  epochs: 30
+  iterations_per_epoch: 2000
+  loss_margin: 0.5
+  ema_decay: 0.99
+  random_init_kappa: 10.0
+  eps: 1.0e-6
+
+conditions:
+  - "lang_prior_transfer_on"    # Exp A (Ours lang-prior) & Exp B (Concentration transfer enabled)
+  - "lang_prior_transfer_off"   # Exp B (Concentration transfer disabled: retain unadjusted kappa_text)
+  - "random_init"               # Exp A (Randomly initialized vMF prototypes)
+
+# Optional fast diagnostic: also evaluate frozen-kappa fine-tuning on hypothesis budgets [16, 32, 64]
+diagnostics:
+  evaluate_zero_shot_transfer_effect: true
+  run_frozen_kappa_subablation: true
+
+evaluation:
+  primary_threshold: 0.25
+  thresholds: [0.1, 0.25, 0.5]
+  confidence_level: 0.95

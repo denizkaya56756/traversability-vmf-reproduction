@@ -41,6 +41,7 @@ class Stage2TrainResult:
     initial_kappa: float
     final_ema_kappa: float
     elapsed_seconds: float
+    total_steps: int = 0
 
 
 def train_stage1_language_prior(
@@ -110,7 +111,7 @@ def train_stage1_language_prior(
 
     step_ptr = 0
     for _ in range(int(epochs)):
-        running_loss = 0.0
+        running_loss_t = torch.zeros((), device=dev, dtype=torch.float32)
         for _ in range(int(iterations_per_epoch)):
             idx = batch_stream[step_ptr]
             step_ptr += 1
@@ -121,9 +122,9 @@ def train_stage1_language_prior(
             loss = criterion(sa, sb, rel_all[idx])
             loss.backward()
             optimizer.step()
-            running_loss += float(loss.detach().item())
+            running_loss_t = running_loss_t + loss.detach()
 
-        epoch_losses.append(running_loss / max(1, int(iterations_per_epoch)))
+        epoch_losses.append(float(running_loss_t.item()) / max(1, int(iterations_per_epoch)))
         kappa_history.append(float(estimator.kappa.detach().cpu().item()))
 
     estimator.eval()
@@ -179,13 +180,14 @@ def train_stage2_image_adaptation(
     x_a_subset: torch.Tensor,
     x_b_subset: torch.Tensor,
     relation_subset: torch.Tensor,
-    minibatch_stream: torch.Tensor,
+    minibatch_stream: torch.Tensor | None = None,
     lr: float = 0.01,
     epochs: int = 30,
     iterations_per_epoch: int = 2000,
     loss_margin: float = 0.5,
     ema_decay: float = 0.99,
     device: str | torch.device = "cpu",
+    epoch_batches: list[list[torch.Tensor]] | None = None,
 ) -> Stage2TrainResult:
     """Fine-tune a vMF prototype estimator on cached WayFAST image-pair embeddings with EMA."""
     t0 = time.perf_counter()
@@ -198,11 +200,6 @@ def train_stage2_image_adaptation(
     xa = x_a_subset.to(device=dev, dtype=torch.float32)
     xb = x_b_subset.to(device=dev, dtype=torch.float32)
     rel = relation_subset.to(device=dev, dtype=torch.long)
-    batches = minibatch_stream.to(device=dev, dtype=torch.long)
-
-    expected_steps = int(epochs) * int(iterations_per_epoch)
-    if batches.shape[0] < expected_steps:
-        raise ValueError(f"minibatch_stream has {batches.shape[0]} steps, expected at least {expected_steps}")
 
     trainable_params = [p for p in model.parameters() if p.requires_grad]
     optimizer = torch.optim.Adam(trainable_params, lr=float(lr))
@@ -212,25 +209,56 @@ def train_stage2_image_adaptation(
     kappa_history: list[float] = []
     model.train()
 
-    step_ptr = 0
-    for _ in range(int(epochs)):
-        running_loss = 0.0
-        for _ in range(int(iterations_per_epoch)):
-            idx = batches[step_ptr]
-            step_ptr += 1
+    total_steps = 0
+    if epoch_batches is not None:
+        dev_epoch_batches = [
+            [chunk.to(device=dev, dtype=torch.long) for chunk in ep_chunks]
+            for ep_chunks in epoch_batches
+        ]
+        for ep_chunks in dev_epoch_batches:
+            running_loss_t = torch.zeros((), device=dev, dtype=torch.float32)
+            for idx in ep_chunks:
+                optimizer.zero_grad(set_to_none=True)
+                sa = model(xa[idx])
+                sb = model(xb[idx])
+                loss = criterion(sa, sb, rel[idx])
+                loss.backward()
+                optimizer.step()
+                ema.update(model)
 
-            optimizer.zero_grad(set_to_none=True)
-            sa = model(xa[idx])
-            sb = model(xb[idx])
-            loss = criterion(sa, sb, rel[idx])
-            loss.backward()
-            optimizer.step()
-            ema.update(model)
+                running_loss_t = running_loss_t + loss.detach()
+                total_steps += 1
 
-            running_loss += float(loss.detach().item())
+            epoch_losses.append(float(running_loss_t.item()) / max(1, len(ep_chunks)))
+            kappa_history.append(float(ema.get_eval_model().kappa.detach().cpu().item()))
+    elif minibatch_stream is not None:
+        batches = minibatch_stream.to(device=dev, dtype=torch.long)
+        expected_steps = int(epochs) * int(iterations_per_epoch)
+        if batches.shape[0] < expected_steps:
+            raise ValueError(f"minibatch_stream has {batches.shape[0]} steps, expected at least {expected_steps}")
 
-        epoch_losses.append(running_loss / max(1, int(iterations_per_epoch)))
-        kappa_history.append(float(ema.get_eval_model().kappa.detach().cpu().item()))
+        step_ptr = 0
+        for _ in range(int(epochs)):
+            running_loss_t = torch.zeros((), device=dev, dtype=torch.float32)
+            for _ in range(int(iterations_per_epoch)):
+                idx = batches[step_ptr]
+                step_ptr += 1
+
+                optimizer.zero_grad(set_to_none=True)
+                sa = model(xa[idx])
+                sb = model(xb[idx])
+                loss = criterion(sa, sb, rel[idx])
+                loss.backward()
+                optimizer.step()
+                ema.update(model)
+
+                running_loss_t = running_loss_t + loss.detach()
+
+            epoch_losses.append(float(running_loss_t.item()) / max(1, int(iterations_per_epoch)))
+            kappa_history.append(float(ema.get_eval_model().kappa.detach().cpu().item()))
+        total_steps = expected_steps
+    else:
+        raise ValueError("Either epoch_batches or minibatch_stream must be provided")
 
     model.eval()
     eval_model = ema.get_eval_model()
@@ -244,4 +272,5 @@ def train_stage2_image_adaptation(
         initial_kappa=initial_kappa,
         final_ema_kappa=final_ema_kappa,
         elapsed_seconds=time.perf_counter() - t0,
+        total_steps=total_steps,
     )

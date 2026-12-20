@@ -72,3 +72,41 @@ def generate_minibatch_index_stream(
     # Distinct deterministic offset from subset permutation seed
     gen.manual_seed(int(seed) * 100003 + 4242)
     return torch.randint(low=0, high=num_samples, size=(int(total_iterations), int(batch_size)), generator=gen)
+
+
+def generate_epoch_minibatch_schedule(
+    num_samples: int,
+    batch_size: int,
+    epochs: int,
+    seed: int,
+    max_iterations_per_epoch: int | None = 2000,
+) -> list[list[torch.Tensor]]:
+    """Pre-generate per-epoch shuffled without-replacement minibatches (`drop_last=False`).
+
+    Produces `epochs` lists of batch index tensors covering `0..num_samples-1` once per epoch
+    (capped at `max_iterations_per_epoch` batches/epoch when specified). Sharing this schedule
+    across compared conditions keeps minibatch order matched per `(seed, budget)`.
+    """
+    n_samples = int(num_samples)
+    b_size = int(batch_size)
+    n_epochs = int(epochs)
+    if n_samples <= 0:
+        raise ValueError(f"num_samples must be positive, got {num_samples}")
+    if b_size <= 0:
+        raise ValueError(f"batch_size must be positive, got {batch_size}")
+    if n_epochs <= 0:
+        raise ValueError(f"epochs must be positive, got {epochs}")
+
+    gen = torch.Generator()
+    gen.manual_seed(int(seed) * 100003 + 4242)
+
+    cap = int(max_iterations_per_epoch) if (max_iterations_per_epoch is not None and int(max_iterations_per_epoch) > 0) else None
+    schedule: list[list[torch.Tensor]] = []
+    for _ in range(n_epochs):
+        perm = torch.randperm(n_samples, generator=gen, dtype=torch.long)
+        chunks = list(torch.split(perm, b_size))
+        if cap is not None:
+            chunks = chunks[:cap]
+        schedule.append(chunks)
+    return schedule
+

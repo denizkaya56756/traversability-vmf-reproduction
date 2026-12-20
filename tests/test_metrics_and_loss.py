@@ -108,3 +108,70 @@ def test_wrizz_csv_parser_and_strict_nested_subsets(tmp_path: Path) -> None:
         assert prev_rows.issubset(cur_rows)
         assert prev_comps.issubset(cur_comps)
         prev_rows, prev_comps = cur_rows, cur_comps
+
+
+def test_epoch_minibatch_schedule_and_stage2_damping() -> None:
+    from src.data.subsets import generate_epoch_minibatch_schedule, generate_minibatch_index_stream
+    from src.models.vmf_head import VMFPrototypeEstimator
+    from src.training.trainer import train_stage2_image_adaptation
+
+    sched_a = generate_epoch_minibatch_schedule(num_samples=96, batch_size=64, epochs=5, seed=11)
+    sched_b = generate_epoch_minibatch_schedule(num_samples=96, batch_size=64, epochs=5, seed=11)
+    assert len(sched_a) == 5
+    for ep_a, ep_b in zip(sched_a, sched_b):
+        assert [b.shape[0] for b in ep_a] == [64, 32]
+        covered = torch.cat(ep_a).sort().values
+        assert torch.equal(covered, torch.arange(96, dtype=torch.long))
+        for ba, bb in zip(ep_a, ep_b):
+            assert torch.equal(ba, bb)
+
+    capped = generate_epoch_minibatch_schedule(
+        num_samples=96, batch_size=64, epochs=3, seed=11, max_iterations_per_epoch=1
+    )
+    assert all(len(ep) == 1 and ep[0].shape[0] == 64 for ep in capped)
+
+    # On a 24-comparison subset with 30 epoch_pass epochs (30 steps total), EMA(0.99)
+    # keeps random_init predictions damped within |s_B - s_A| <= 0.25.
+    gen = torch.Generator().manual_seed(42)
+    xa = F.normalize(torch.randn(24, 64, generator=gen), dim=-1)
+    xb = F.normalize(torch.randn(24, 64, generator=gen), dim=-1)
+    rel = torch.tensor([1, -1, 0] * 8, dtype=torch.long)
+
+    init_model = VMFPrototypeEstimator(num_prototypes=16, embed_dim=64, init_kappa=10.0, seed=17)
+    ep_batches = generate_epoch_minibatch_schedule(num_samples=24, batch_size=64, epochs=30, seed=17)
+    res_ep = train_stage2_image_adaptation(
+        initial_model=init_model,
+        x_a_subset=xa,
+        x_b_subset=xb,
+        relation_subset=rel,
+        lr=0.01,
+        epochs=30,
+        loss_margin=0.5,
+        ema_decay=0.99,
+        device="cpu",
+        epoch_batches=ep_batches,
+    )
+    assert res_ep.total_steps == 30
+    with torch.no_grad():
+        val_a = F.normalize(torch.randn(200, 64, generator=gen), dim=-1)
+        val_b = F.normalize(torch.randn(200, 64, generator=gen), dim=-1)
+        diffs = (res_ep.eval_model(val_b) - res_ep.eval_model(val_a)).abs()
+        assert float(diffs.max().item()) <= 0.25
+
+    # Backwards compatibility with fixed minibatch_stream
+    stream = generate_minibatch_index_stream(num_samples=24, batch_size=64, total_iterations=60, seed=17)
+    res_fixed = train_stage2_image_adaptation(
+        initial_model=init_model,
+        x_a_subset=xa,
+        x_b_subset=xb,
+        relation_subset=rel,
+        minibatch_stream=stream,
+        lr=0.01,
+        epochs=3,
+        iterations_per_epoch=20,
+        loss_margin=0.5,
+        ema_decay=0.99,
+        device="cpu",
+    )
+    assert res_fixed.total_steps == 60
+

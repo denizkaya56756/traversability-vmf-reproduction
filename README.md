@@ -28,7 +28,7 @@ From-scratch PyTorch implementation, scoped low-annotation reproduction (**Exper
      $$\mathbb{E}_x H(\pi(x; \kappa_{\text{img}})) = \mathbb{E}_i H(\pi(e_i; \kappa_{\text{text}}))$$
 
 4. **Stage 2 — Controlled Experiments A & B (`src/training/trainer.py`, `run_reproduction.py`):**
-   - **Experiment A (Sample-Efficiency Reproduction):** Compares language-prior initialized vMF prototypes against randomly initialized vMF prototypes across nested disjoint image-pair budgets (`4, 8, 16, 32, 64, 128, 13248` images = `6, 12, 24, 48, 96, 192, 19872` comparisons) over 5 matched random seeds with EMA ($\beta = 0.99$).
+   - **Experiment A (Sample-Efficiency Reproduction):** Compares language-prior initialized vMF prototypes against randomly initialized vMF prototypes across nested disjoint image-pair budgets (`4, 8, 16, 32, 64, 128, 13248` images = `6, 12, 24, 48, 96, 192, 19872` comparisons) over 5 matched random seeds with EMA ($\beta = 0.99$), using standard shuffled `epoch_pass` epochs by default (`ceil(N_comps / 64)` steps/epoch capped at `2,000`; configurable via `--iteration-schedule epoch_pass|fixed_iters`).
    - **Experiment B (Main Contribution — Concentration-Transfer Ablation):** Compares **Transfer Enabled ($\kappa_{\text{img}}$)** vs. **Transfer Disabled (unadjusted $\kappa_{\text{text}}$)** holding the Stage 1 prototype bank, nested subsets, minibatch streams, optimizer settings, and seeds identical, with the pre-registered hypothesis evaluated at **`{16, 32, 64}` images (`{24, 48, 96}` human preference comparisons)** on $\text{HDR}_{0.25}$.
 
 ---

@@ -30,7 +30,11 @@ from typing import Any
 import torch
 import yaml
 
-from src.data.subsets import build_nested_subset, generate_minibatch_index_stream
+from src.data.subsets import (
+    build_nested_subset,
+    generate_epoch_minibatch_schedule,
+    generate_minibatch_index_stream,
+)
 from src.evaluation.failure_taxonomy import (
     analyze_single_run_failures,
     summarize_suite_failure_taxonomy,
@@ -129,6 +133,7 @@ def run_pipeline(
     budgets_override: list[int] | None = None,
     epochs_override: int | None = None,
     iters_override: int | None = None,
+    iteration_schedule_override: str | None = None,
 ) -> dict[str, Any]:
     suite_start = time.perf_counter()
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
@@ -165,6 +170,21 @@ def run_pipeline(
         static_prompt_vocab_idx=static_vocab_idx,
         thresholds=thresholds,
     )
+    mm_m = static_gate["minmax_normalized_cosine"]
+    print(
+        f"      Static '{static_prompt_str}' (min-max cos): "
+        f"HDR_0.1={mm_m['hdr_0.1']['hdr_pct']:.2f}% | "
+        f"HDR_0.25={mm_m['hdr_0.25']['hdr_pct']:.2f}% | "
+        f"HDR_0.5={mm_m['hdr_0.5']['hdr_pct']:.2f}%"
+    )
+    if "vocab_temperature_softmax" in static_gate:
+        vs_m = static_gate["vocab_temperature_softmax"]
+        print(
+            f"      Static '{static_prompt_str}' (vocab softmax): "
+            f"HDR_0.1={vs_m['hdr_0.1']['hdr_pct']:.2f}% | "
+            f"HDR_0.25={vs_m['hdr_0.25']['hdr_pct']:.2f}% | "
+            f"HDR_0.5={vs_m['hdr_0.5']['hdr_pct']:.2f}%"
+        )
 
     # 3. Stage 1: Language-Prior Pretraining
     s1_cfg = lp_cfg["stage1_training"]
@@ -234,6 +254,18 @@ def run_pipeline(
         valid_cache["relation"],
         thresholds=thresholds,
     )
+    print(
+        f"      Zero-Shot Stage 1 (Transfer OFF, κ_text={kappa_text:.3f}): "
+        f"HDR_0.1={zs_metrics_unadj['hdr_0.1']['hdr_pct']:.2f}% | "
+        f"HDR_0.25={zs_metrics_unadj['hdr_0.25']['hdr_pct']:.2f}% | "
+        f"HDR_0.5={zs_metrics_unadj['hdr_0.5']['hdr_pct']:.2f}%"
+    )
+    print(
+        f"      Zero-Shot Stage 1 (Transfer ON,  κ_img ={transfer_res.kappa_img:.3f}): "
+        f"HDR_0.1={zs_metrics_trans['hdr_0.1']['hdr_pct']:.2f}% | "
+        f"HDR_0.25={zs_metrics_trans['hdr_0.25']['hdr_pct']:.2f}% | "
+        f"HDR_0.5={zs_metrics_trans['hdr_0.5']['hdr_pct']:.2f}%"
+    )
     zero_shot_report: dict[str, Any] = {
         f"VLM + Static Prompt ('{static_prompt_str}', min-max cos)": {
             "kappa": None,
@@ -271,14 +303,22 @@ def run_pipeline(
     s2_epochs = int(epochs_override or s2_cfg["epochs"])
     s2_iters = int(iters_override or s2_cfg["iterations_per_epoch"])
     s2_batch = int(s2_cfg["batch_size"])
+    s2_schedule_mode = str(iteration_schedule_override or s2_cfg.get("iteration_schedule", "epoch_pass"))
+    if s2_schedule_mode not in {"epoch_pass", "fixed_iters"}:
+        raise ValueError(
+            f"Unsupported iteration_schedule={s2_schedule_mode!r}; expected 'epoch_pass' or 'fixed_iters'."
+        )
     total_s2_steps = s2_epochs * s2_iters
 
     row_to_comp: list[list[int]] = train_cache["row_to_comparison_indices"]
     embed_dim = int(train_cache["x_a"].shape[-1])
 
+    schedule_desc = (
+        f"epoch_pass, cap {s2_iters}/epoch" if s2_schedule_mode == "epoch_pass" else f"fixed_iters, {s2_iters}/epoch"
+    )
     print(
         f"[5/6] Running Stage 2 Suite: {len(seeds)} seeds x {len(all_budgets)} budgets x "
-        f"{len(conditions)} conditions ({s2_epochs} epochs x {s2_iters} iters) ..."
+        f"{len(conditions)} conditions ({s2_epochs} epochs, {schedule_desc}) ..."
     )
 
     run_records: list[dict[str, Any]] = []
@@ -309,12 +349,24 @@ def run_pipeline(
             rel_sub = train_cache["relation"][comp_idx_t]
 
             # Shared minibatch order across all compared conditions for (seed, budget)
-            batch_stream = generate_minibatch_index_stream(
-                num_samples=xa_sub.shape[0],
-                batch_size=s2_batch,
-                total_iterations=total_s2_steps,
-                seed=seed * 1009 + budget,
-            )
+            stream_seed = seed * 1009 + budget
+            if s2_schedule_mode == "epoch_pass":
+                epoch_batches = generate_epoch_minibatch_schedule(
+                    num_samples=xa_sub.shape[0],
+                    batch_size=s2_batch,
+                    epochs=s2_epochs,
+                    seed=stream_seed,
+                    max_iterations_per_epoch=s2_iters,
+                )
+                batch_stream = None
+            else:
+                epoch_batches = None
+                batch_stream = generate_minibatch_index_stream(
+                    num_samples=xa_sub.shape[0],
+                    batch_size=s2_batch,
+                    total_iterations=total_s2_steps,
+                    seed=stream_seed,
+                )
 
             for cond in conditions:
                 init_model = build_stage2_initial_estimator(
@@ -340,6 +392,7 @@ def run_pipeline(
                     loss_margin=float(s2_cfg["loss_margin"]),
                     ema_decay=float(s2_cfg["ema_decay"]),
                     device=device,
+                    epoch_batches=epoch_batches,
                 )
                 metrics = evaluate_estimator_hdr(
                     s2_res.eval_model,
@@ -370,6 +423,8 @@ def run_pipeline(
                     "image_budget": budget,
                     "effective_image_count": subset.effective_image_count,
                     "num_comparisons": subset.num_comparisons,
+                    "iteration_schedule": s2_schedule_mode,
+                    "total_steps": s2_res.total_steps,
                     "initial_kappa": s2_res.initial_kappa,
                     "final_ema_kappa": s2_res.final_ema_kappa,
                     "final_train_loss": s2_res.epoch_losses[-1] if s2_res.epoch_losses else None,
@@ -387,9 +442,21 @@ def run_pipeline(
                 )
                 print(
                     f"      [budget={budget:5d} imgs ({subset.num_comparisons:5d} comps) | seed={seed} | {cond:23s}] "
-                    f"HDR_0.25={metrics['hdr_0.25']['hdr_pct']:5.2f}% | "
+                    f"steps={s2_res.total_steps:4d} | HDR_0.25={metrics['hdr_0.25']['hdr_pct']:5.2f}% | "
                     f"κ: {s2_res.initial_kappa:.2f}->{s2_res.final_ema_kappa:.2f} ({s2_res.elapsed_seconds:.1f}s)"
                 )
+
+        # Persist incremental Stage 2 progress after each budget so long runs survive disconnects
+        partial_payload = {
+            "iteration_schedule": s2_schedule_mode,
+            "completed_budgets": [b for b in all_budgets if b <= budget],
+            "num_records": len(run_records),
+            "run_records": run_records,
+        }
+        (output_dir / "stage2_progress_partial.json").write_text(
+            json.dumps(partial_payload, indent=2) + "\n",
+            encoding="utf-8",
+        )
 
     # Optional diagnostic sub-ablation: frozen kappa during Stage 2 on hypothesis budgets
     frozen_kappa_records: list[dict[str, Any]] = []
@@ -402,12 +469,24 @@ def run_pipeline(
                 xa_sub = train_cache["x_a"][comp_idx_t]
                 xb_sub = train_cache["x_b"][comp_idx_t]
                 rel_sub = train_cache["relation"][comp_idx_t]
-                batch_stream = generate_minibatch_index_stream(
-                    num_samples=xa_sub.shape[0],
-                    batch_size=s2_batch,
-                    total_iterations=total_s2_steps,
-                    seed=seed * 1009 + budget,
-                )
+                stream_seed = seed * 1009 + budget
+                if s2_schedule_mode == "epoch_pass":
+                    epoch_batches = generate_epoch_minibatch_schedule(
+                        num_samples=xa_sub.shape[0],
+                        batch_size=s2_batch,
+                        epochs=s2_epochs,
+                        seed=stream_seed,
+                        max_iterations_per_epoch=s2_iters,
+                    )
+                    batch_stream = None
+                else:
+                    epoch_batches = None
+                    batch_stream = generate_minibatch_index_stream(
+                        num_samples=xa_sub.shape[0],
+                        batch_size=s2_batch,
+                        total_iterations=total_s2_steps,
+                        seed=stream_seed,
+                    )
                 for cond in ("lang_prior_transfer_on", "lang_prior_transfer_off"):
                     init_model = build_stage2_initial_estimator(
                         condition=cond,
@@ -431,6 +510,7 @@ def run_pipeline(
                         loss_margin=float(s2_cfg["loss_margin"]),
                         ema_decay=float(s2_cfg["ema_decay"]),
                         device=device,
+                        epoch_batches=epoch_batches,
                     )
                     metrics = evaluate_estimator_hdr(
                         s2_res.eval_model,
@@ -445,6 +525,8 @@ def run_pipeline(
                             "seed": seed,
                             "image_budget": budget,
                             "num_comparisons": subset.num_comparisons,
+                            "iteration_schedule": s2_schedule_mode,
+                            "total_steps": s2_res.total_steps,
                             "initial_kappa": s2_res.initial_kappa,
                             "final_ema_kappa": s2_res.final_ema_kappa,
                             "metrics": metrics,
@@ -608,6 +690,13 @@ def main() -> None:
         default=None,
         help="Optional override for iterations per epoch (for fast smoke tests)",
     )
+    parser.add_argument(
+        "--iteration-schedule",
+        type=str,
+        choices=["epoch_pass", "fixed_iters"],
+        default=None,
+        help="Stage 2 minibatch schedule: 'epoch_pass' (default, Fig. 3) or 'fixed_iters' (oversampled)",
+    )
     args = parser.parse_args()
 
     run_pipeline(
@@ -619,6 +708,7 @@ def main() -> None:
         budgets_override=args.budgets,
         epochs_override=args.epochs,
         iters_override=args.iters_per_epoch,
+        iteration_schedule_override=args.iteration_schedule,
     )
 
 

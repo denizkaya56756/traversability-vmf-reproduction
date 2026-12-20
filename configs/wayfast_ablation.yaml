@@ -40,6 +40,9 @@ stage2_training:
   lr: 0.01
   batch_size: 64
   epochs: 30
+  # "epoch_pass": 1 shuffled pass/epoch (ceil(N_comps / batch_size), capped at iterations_per_epoch), matching Fig. 3
+  # "fixed_iters": oversample with replacement to iterations_per_epoch every epoch (legacy 60,000-step run)
+  iteration_schedule: "epoch_pass"
   iterations_per_epoch: 2000
   loss_margin: 0.5
   ema_decay: 0.99

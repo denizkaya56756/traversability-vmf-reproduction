@@ -1,6 +1,7 @@
 # Few-Shot Language-Prior Adaptation for Visual Traversability: Reproduction & Concentration-Transfer Ablation
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/denizkaya56756/traversability-vmf-reproduction/blob/main/notebooks/colab_pipeline.ipynb)
+[![Open Custom-Photos Notebook in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/denizkaya56756/traversability-vmf-reproduction/blob/feat/custom-photo-training/notebooks/colab_custom_photos.ipynb) *(branch: `feat/custom-photo-training`)*
 
 **CMP 728 Robot Learning — Track B (Research Reproduction & Controlled Ablation)**  
 **Author:** Deniz Kaya
@@ -61,10 +62,20 @@ python scripts/evaluate_worked_examples.py \
     --device cuda
 ```
 
-### Adapting on Your Own Annotated Photos (15–25 Images)
+### Adapting on Your Own Annotated Photos (15–25 Images, Branch `feat/custom-photo-training`)
+
+This workflow lives on the standalone branch **`feat/custom-photo-training`** (kept separate from `main`):
+
+```bash
+# Clone the branch directly
+git clone -b feat/custom-photo-training https://github.com/denizkaya56756/traversability-vmf-reproduction.git
+
+# Or switch from an existing clone
+git fetch origin && git checkout feat/custom-photo-training
+```
 
 1. **Annotate locally (zero upload):** Open `tools/custom_photo_annotator.html` in any browser (or use the standalone annotator artifact), select your 17–20 photos (e.g., `example_photos/`), keep the disjoint Train/Valid split (`0 overlap`), click **4–6 preference pairs per row** (`1`/`A` P1 easier, `0`/`S`/`Space` tie, `2`/`D` P2 easier), and export **`train_labels.csv`** and **`valid_labels.csv`**.
-2. **Validate, cache features, train, and evaluate in one command** (locally or in Colab against Google Drive):
+2. **Validate, cache features, train, and evaluate in one command** (or click the **Open Custom-Photos Notebook in Colab** badge at the top of this README to run `notebooks/colab_custom_photos.ipynb`):
 
 ```bash
 python scripts/run_custom_photos.py \
@@ -99,6 +110,7 @@ pytest -q
 ├── docs/
 │   └── related_work_notes.md           # Report discussion & BibTeX (TravSUITE, TerraFormer)
 ├── notebooks/
+│   ├── colab_custom_photos.ipynb       # Turnkey Colab runner for feat/custom-photo-training
 │   └── colab_pipeline.ipynb            # Turnkey Colab T4 extraction + suite + custom photo demo
 ├── scripts/
 │   ├── build_language_prior.py         # Deterministic builder & DAG cycle verifier for prior

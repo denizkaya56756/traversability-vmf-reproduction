@@ -61,6 +61,23 @@ python scripts/evaluate_worked_examples.py \
     --device cuda
 ```
 
+### Adapting on Your Own Annotated Photos (15–25 Images)
+
+1. **Annotate locally (zero upload):** Open `tools/custom_photo_annotator.html` in any browser (or use the standalone annotator artifact), select your 17–20 photos (e.g., `example_photos/`), keep the disjoint Train/Valid split (`0 overlap`), click **4–6 preference pairs per row** (`1`/`A` P1 easier, `0`/`S`/`Space` tie, `2`/`D` P2 easier), and export **`train_labels.csv`** and **`valid_labels.csv`**.
+2. **Validate, cache features, train, and evaluate in one command** (locally or in Colab against Google Drive):
+
+```bash
+python scripts/run_custom_photos.py \
+    --images-dir "/content/drive/MyDrive/Robot Learning Project/example_photos" \
+    --train-csv "/content/drive/MyDrive/Robot Learning Project/custom_annotations/train_labels.csv" \
+    --valid-csv "/content/drive/MyDrive/Robot Learning Project/custom_annotations/valid_labels.csv" \
+    --cache-dir "/content/drive/MyDrive/Robot Learning Project/custom_annotations/cache" \
+    --output-dir "/content/drive/MyDrive/Robot Learning Project/custom_annotations/outputs" \
+    --seeds 5 --device cuda
+```
+
+This verifies zero train/validation image overlap, extracts EXIF-corrected frozen ReSiReg Mini features (`256` unlabeled train patches/image for Stage 1.5 bisection), runs the `epoch_pass` Stage 2 suite across auto-computed nested budgets (e.g., `[4, 8, 14]` for 7 train pairs), and renders dense traversability maps on the held-out validation photos.
+
 ### Running Unit Tests
 
 ```bash
@@ -73,6 +90,7 @@ pytest -q
 
 ```text
 ├── configs/
+│   ├── custom_photos.yaml              # Settings for 15-25 custom self-annotated photos
 │   ├── language_prior.yaml             # Stage 1 hyperparameters & vocabulary paths
 │   └── wayfast_ablation.yaml           # Stage 2 budgets, seeds, and ablation settings
 ├── data/language_prior/
@@ -86,7 +104,8 @@ pytest -q
 │   ├── build_language_prior.py         # Deterministic builder & DAG cycle verifier for prior
 │   ├── download_wayfast.py             # Automated UIUC Box downloader for WayFAST + W-RIZZ CSVs
 │   ├── extract_wayfast_cache.py        # Standalone ReSiReg Mini feature caching CLI
-│   └── evaluate_worked_examples.py     # Dense traversability maps on custom photos (both conditions)
+│   ├── evaluate_worked_examples.py     # Dense traversability maps on custom photos (both conditions)
+│   └── run_custom_photos.py            # End-to-end validator, cache, train & eval CLI for custom photos
 ├── src/
 │   ├── data/                           # W-RIZZ CSV parser & nested disjoint subset sampler
 │   ├── vlm/                            # Frozen ReSiReg Mini inference & pixel-coordinate sampler
@@ -94,5 +113,7 @@ pytest -q
 │   ├── training/                       # L_RIZZ loss & Stage 1 / Stage 2 training loops
 │   └── evaluation/                     # HDR_tau, paired stats, failure taxonomy, plots, worked examples
 ├── tests/                              # Unit & end-to-end pipeline verification tests
+├── tools/
+│   └── custom_photo_annotator.html     # Portable offline click-to-annotate W-RIZZ CSV builder
 └── run_reproduction.py                 # Main single-command reproduction CLI
 ```

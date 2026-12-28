@@ -1,0 +1,61 @@
+# Custom Self-Annotated Photo Adaptation & Evaluation (e.g., 15-25 photos)
+# Reference: CMP 728 Project (Deniz Kaya) & Schwaiger et al. (2026), arXiv:2610.02974
+
+experiment_name: "custom_photos_vmf_adaptation"
+
+paths:
+  language_prior_config: "configs/language_prior.yaml"
+  wayfast_rgb_dir: "data/custom_photos/rgb"
+  train_csv: "data/custom_photos/train_labels.csv"
+  valid_csv: "data/custom_photos/valid_labels.csv"
+  cache_dir: "data/custom_photos/cache"
+  output_dir: "outputs/custom_photos"
+
+vlm:
+  model_id: "SimonSchwaiger/resireg_mini"
+  apply_resireg_lite: false
+  embed_dim: 512
+  image_batch_size: 8
+  # 12-14 train images * 256 patches/img => ~3,000+ unlabeled train patches for entropy bisection
+  unlabeled_patch_sample_per_image: 256
+  max_unlabeled_patches: 16384
+
+concentration_transfer:
+  min_kappa: 1.0e-4
+  max_kappa: 1.0e+4
+  tol: 1.0e-7
+  max_iter: 120
+
+# Automatically adjusted by scripts/run_custom_photos.py when --budgets is omitted
+budgets:
+  all_image_budgets: [4, 8, 12]
+  hypothesis_image_budgets: [4, 8, 12]
+
+seeds: [0, 1, 2, 3, 4]
+
+stage2_training:
+  num_prototypes: 16
+  optimizer: "adam"
+  lr: 0.01
+  batch_size: 64
+  epochs: 30
+  iteration_schedule: "epoch_pass"
+  iterations_per_epoch: 2000
+  loss_margin: 0.5
+  ema_decay: 0.99
+  random_init_kappa: 10.0
+  eps: 1.0e-6
+
+conditions:
+  - "lang_prior_transfer_on"
+  - "lang_prior_transfer_off"
+  - "random_init"
+
+diagnostics:
+  evaluate_zero_shot_transfer_effect: true
+  run_frozen_kappa_subablation: true
+
+evaluation:
+  primary_threshold: 0.25
+  thresholds: [0.1, 0.25, 0.5]
+  confidence_level: 0.95

@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn.functional as F
-from PIL import Image
+from PIL import Image, ImageOps
 from tqdm import tqdm
 
 from src.data.wrizz_parser import ParsedWRIZZSplit, load_wrizz_csv
@@ -126,7 +126,7 @@ def extract_split_point_and_patch_features(
             if not img_path.exists():
                 raise FileNotFoundError(f"Missing WayFAST RGB image: {img_path}")
             with Image.open(img_path) as im:
-                rgb = im.convert("RGB")
+                rgb = ImageOps.exif_transpose(im).convert("RGB")
                 pil_images.append(rgb)
                 actual_sizes.append((rgb.height, rgb.width))
 
